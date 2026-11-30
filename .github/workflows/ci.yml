@@ -1,0 +1,13 @@
+name: embedded-ci
+on: [push, pull_request]
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build firmware
+        run: python3 scripts/build.py
+      - name: Integration tests
+        run: python3 -m unittest tests.test_integration -v
+      - name: Simulate flash
+        run: python3 scripts/flash_sim.py
