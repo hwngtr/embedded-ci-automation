@@ -1,3 +1,5 @@
 build/
+target_slot/
 firmware/sensor_node
 __pycache__/
+*.pyc

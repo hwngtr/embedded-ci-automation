@@ -1,13 +1,30 @@
 name: embedded-ci
-on: [push, pull_request]
+
+on:
+  push:
+  pull_request:
+
 jobs:
-  build-and-test:
+  build-test-flash:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build firmware
+
+      - name: Build & Package Firmware
         run: python3 scripts/build.py
-      - name: Integration tests
-        run: python3 -m unittest tests.test_integration -v
-      - name: Simulate flash
-        run: python3 scripts/flash_sim.py
+
+      - name: Run Integration Tests (JUnit XML)
+        run: python3 tests/test_integration.py
+
+      - name: Flash & Smoke-Verify
+        run: python3 scripts/flash.py
+
+      - name: Upload Build Artifacts & Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-artifacts
+          path: |
+            build/sensor_node
+            build/manifest.json
+            build/test-results.xml
